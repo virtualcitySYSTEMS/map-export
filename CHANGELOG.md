@@ -1,3 +1,7 @@
+# v2.1.5
+
+- Removes no longer supported export formats: 'VRML' and 'FMEAR'
+
 # v2.1.4
 
 - Fixes an issue where the configuration could destroy the plugin, if not set correctly.

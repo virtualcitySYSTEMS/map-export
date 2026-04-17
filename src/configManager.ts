@@ -93,12 +93,6 @@ export const exportFormats: Record<string, ExportFormatProperties> = {
     genericAttributes: false,
     heightMode: true,
   },
-  VRML: {
-    texture: true,
-    localCoordinates: true,
-    genericAttributes: false,
-    heightMode: true,
-  },
   COLLADA: {
     texture: true,
     localCoordinates: true,
@@ -115,12 +109,6 @@ export const exportFormats: Record<string, ExportFormatProperties> = {
     texture: true,
     localCoordinates: false,
     genericAttributes: true,
-    heightMode: true,
-  },
-  FMEAR: {
-    texture: true,
-    localCoordinates: false,
-    genericAttributes: false,
     heightMode: true,
   },
   STL: {
