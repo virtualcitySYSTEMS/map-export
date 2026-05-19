@@ -1,11 +1,14 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { check, maybe, ofEnum, ofLiteralType, oneOf } from '@vcsuite/check';
+import { getLogger } from '@vcsuite/logger';
 import { parseBoolean, parseInteger } from '@vcsuite/parsers';
 import type { ObliqueViewDirection, ProjectionOptions } from '@vcmap/core';
 import type {
   AbstractDataSourceOptions,
   OneOfDataSourceOptions,
 } from './dataSources/abstractDataSource';
+
+const logger = getLogger('@vcmap/export');
 
 /** Configuration options of the export plugin. */
 export type ExportFormatProperties = {
@@ -400,6 +403,34 @@ export function getConfigAndState(
   pluginOptions: Partial<ExportOptions>,
   defaultOptions: ExportOptions,
 ): ConfigAndState {
+  const removeDeprecatedExportFormats = (
+    formats: string[] | undefined,
+    optionName: 'exportFormatList' | 'exportFormatDefault',
+  ): string[] | undefined => {
+    if (!formats) {
+      return formats;
+    }
+
+    const removedFormats = formats.filter((format) => !exportFormats[format]);
+
+    if (removedFormats.length > 0) {
+      logger.warning(
+        `ConfigManager: Ignoring unknown/deprecated values in "${optionName}": ${removedFormats.join(', ')}`,
+      );
+    }
+
+    return formats.filter((format) => exportFormats[format]);
+  };
+
+  pluginOptions.exportFormatList = removeDeprecatedExportFormats(
+    pluginOptions.exportFormatList,
+    'exportFormatList',
+  );
+  pluginOptions.exportFormatDefault = removeDeprecatedExportFormats(
+    pluginOptions.exportFormatDefault,
+    'exportFormatDefault',
+  );
+
   check(
     pluginOptions.exportFormatList,
     maybe([ofLiteralType(Object.keys(exportFormats))]),

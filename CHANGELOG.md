@@ -1,3 +1,7 @@
+# v2.1.6
+
+- Fixes a bug where configs using removed export formats (VRML, FMEAR) would fail validation
+
 # v2.1.5
 
 - Removes no longer supported export formats: 'VRML' and 'FMEAR'
