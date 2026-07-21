@@ -1,6 +1,6 @@
 import { getDefaultProjection } from '@vcmap/core';
 import type { ExportOptions } from './configManager.js';
-import { HeightModes } from './configManager.js';
+import { HeightModes, LodOptions } from './configManager.js';
 
 export default (): ExportOptions => {
   const defaultProjection = getDefaultProjection();
@@ -29,8 +29,13 @@ export default (): ExportOptions => {
     exportFormatConfigurable: true,
     exportFormatDefault: ['CityGML'],
     lodConfigurable: true,
-    lodList: ['LoD1', 'LoD2', 'LoD3', 'haLoD'],
-    lodDefault: 'haLoD',
+    lodList: [
+      LodOptions.LOD1,
+      LodOptions.LOD2,
+      LodOptions.LOD3,
+      LodOptions.HALOD,
+    ],
+    lodDefault: LodOptions.HALOD,
     thematicClassConfigurable: true,
     thematicClassList: [
       '26',

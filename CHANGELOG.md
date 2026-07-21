@@ -1,3 +1,7 @@
+# v2.1.7
+
+- Fixes the `SELECTION` FME export query parameter so it is always set correctly for both area and object selection exports
+
 # v2.1.6
 
 - Fixes a bug where configs using removed export formats (VRML, FMEAR) would fail validation

@@ -12,9 +12,54 @@ import { getArea } from 'ol/sphere';
 import type Feature from 'ol/Feature.js';
 import type { VcsUiApp } from '@vcmap/ui';
 import collectScene from './collectScene.js';
-import type { ExportConfig, ExportState } from './configManager.js';
-import { exportFormats, SelectionTypes } from './configManager.js';
+import type { ExportConfig, ExportState, LodOptions } from './configManager.js';
+import { exportFormats, HeightModes, SelectionTypes } from './configManager.js';
 import reprojectObliqueGeometry from './obliqueHelper.js';
+
+/** A boolean flag encoded as the strings the FME workspace expects. */
+type YesNo = 'Yes' | 'No';
+
+/**
+ * Query parameters posted to the FME server, matching the workspace's published
+ * `GLOBAL_PARAMETER`s (see `MultiExporter.fmw` file's `GLOBAL_PARAMETERS` block).
+ */
+type FmeExportQuery = {
+  /** e.g. "EPSG:25832". */
+  COORD_SYS: string;
+  OPT_SERVICEMODE: 'async';
+  /** Comma separated list of export formats. */
+  EXPORT_FORMAT: string;
+  /** Thematic class codes. */
+  THEM_CLASS: string[];
+  LOD_SELECTION: LodOptions;
+  TEXTURE: YesNo;
+  LOCAL?: YesNo;
+  TILE_OUTPUT: YesNo;
+  GENERIC_ATTRIB?: YesNo;
+  APP_THEME?: string;
+  HEIGHTMODE?: HeightModes;
+  /** Notification email for the FME Flow job. */
+  OPT_REQUESTEREMAIL?: string;
+  /** Not part of GLOBAL_PARAMETER in the .fmw file, but additional information. */
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  nm_NAME?: string;
+  /** Not part of GLOBAL_PARAMETER in the .fmw file, but additional information. */
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  nm_DESC: string;
+  TERRAIN: YesNo;
+  /** URL or path to the terrain's layer.json. */
+  LAYER_JSON?: string;
+  /** Terrain zoom level. */
+  ZOOM?: number;
+  TEX_TYPE?: 'WMS' | 'TMS';
+  WMS_LEVEL?: number;
+  WMS_URL?: string;
+  TMS_LEVEL?: number;
+  TMS_URL?: string;
+  SELECTION: 'Einzelobjekte' | 'Polygon' | 'gml name' | 'Bounding Box';
+  /** Semicolon separated "x,y" coordinate pairs. */
+  POLYGON?: string;
+};
 
 /**
  * @param fileSize The size in kilobyte.
@@ -111,7 +156,7 @@ export async function prepareQueryAndSend(
   const { maxSelectionArea } = pluginConfig;
 
   /** The query paramters for GET request to VC Warehouse. */
-  const query: Record<string, number | string | string[]> = {
+  const query: FmeExportQuery = {
     COORD_SYS: selectedCrs.startsWith('E')
       ? selectedCrs
       : `EPSG:${selectedCrs}`,
@@ -142,13 +187,17 @@ export async function prepareQueryAndSend(
         ? 'Yes'
         : 'No',
     APP_THEME: selectedAppearanceTheme || 'none',
-    HEIGHTMODE: !terrainExport ? selectedHeightMode : 'absolute',
+    HEIGHTMODE: !terrainExport ? selectedHeightMode : HeightModes.ABSOLUTE,
     ...(email && { OPT_REQUESTEREMAIL: email }),
     // eslint-disable-next-line @typescript-eslint/naming-convention
     ...(exportName && { nm_NAME: exportName }),
     // eslint-disable-next-line @typescript-eslint/naming-convention
     nm_DESC: description,
     TERRAIN: 'No',
+    SELECTION:
+      selectedSelectionType === SelectionTypes.AREA_SELECTION
+        ? 'Polygon'
+        : 'Einzelobjekte',
   };
 
   if (
@@ -206,7 +255,6 @@ export async function prepareQueryAndSend(
    */
   let sceneExport;
   if (selectedSelectionType === SelectionTypes.AREA_SELECTION) {
-    query.SELECTION = 'Polygon';
     const geometry = (
       await validatePolygonFeature(selectedArea, app, maxSelectionArea)
     ).clone();

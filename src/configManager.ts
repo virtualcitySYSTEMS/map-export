@@ -229,7 +229,7 @@ export type SettingsCityModelDefaults = {
   /** The default export formats. */
   exportFormatDefault: string[];
   /** The default LOD. */
-  lodDefault: string;
+  lodDefault: LodOptions;
   /** The default thematic class. */
   thematicClassDefault: string[];
   /** Default appearance theme for the city model. */
@@ -271,7 +271,7 @@ export type SettingsCityModelSetup = {
   /** Available export formats the user can select from. */
   exportFormatList: string[];
   /** Available city model level of details the user can select from. */
-  lodList: string[];
+  lodList: LodOptions[];
   /** Key value pairs of imagery layer name and level for textured terrain export */
   terrainAppearanceOptions: Record<string, number> | null;
   /** The possible appearance themes for the city model. */
@@ -326,7 +326,7 @@ export type SettingsCityModelState = {
   /** The selected export formats of dataSource city model. */
   selectedExportFormats: string[];
   /** The selected level of detail of dataSource city model. */
-  selectedLod: string;
+  selectedLod: LodOptions;
   /** The selected thematic classes of dataSource city model. */
   selectedThematicClasses: string[];
   /** If terrain should be exported. */
