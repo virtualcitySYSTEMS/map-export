@@ -1,3 +1,7 @@
+# v2.1.8
+
+- Fixes an issue where exports started from the context menu could fail with an “invalid inputs” validation error.
+
 # v2.1.7
 
 - Fixes the `SELECTION` FME export query parameter so it is always set correctly for both area and object selection exports

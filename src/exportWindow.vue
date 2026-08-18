@@ -71,6 +71,7 @@
             ? [resetActions.objectSelection]
             : []
         "
+        eager
       >
         <template #help>
           <ul>
