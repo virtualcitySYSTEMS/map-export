@@ -1,3 +1,16 @@
+# v2.1.9
+
+- Fixes an issue where the current oblique image could be downloaded from oblique collections that are not configured for export.
+- Fixes the oblique resolution field in the config editor showing `0` instead of being empty when no resolution is set.
+- Fixes the help of the data source step showing the configured `title` of GeoJSON data sources as name. The name now always comes from the i18n key `export.dataSources.geojson`, like for city model and oblique, so it can be changed via i18n. The description can still be set with the GeoJSON `help` option.
+- The default GeoJSON `title` is no longer written into the plugin config, so it is not serialized or shown as raw i18n key in the config editor.
+- Adds a help text field for GeoJSON data sources to the config editor.
+- Title and base URL of GeoJSON data sources are no longer required in the config editor, as documented in the README.
+- Shows an error if the current oblique image cannot be downloaded because the map does not show the configured oblique collection.
+- Fixes the selected terrain texture being reset to the first layer when navigating back to the settings step or resetting the settings.
+- Fixes configured `terrainAppearanceOptions` not being offered for selection as terrain texture.
+- Data sources with a configured `title` show the name of their type (e.g. "Static data") as subtitle in the data source selection, so they can be matched to their line in the help.
+
 # v2.1.8
 
 - Fixes an issue where exports started from the context menu could fail with an “invalid inputs” validation error.

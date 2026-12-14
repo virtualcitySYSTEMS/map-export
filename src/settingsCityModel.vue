@@ -134,7 +134,7 @@
     useProxiedComplexModel,
   } from '@vcmap/ui';
   import type { PropType, Ref } from 'vue';
-  import { computed, defineComponent, inject, onBeforeMount } from 'vue';
+  import { computed, defineComponent, inject, onBeforeMount, watch } from 'vue';
   import { exportFormats, mapThematicClasses } from './configManager.js';
   import type {
     AlteredSettingsCityModelOutput,
@@ -217,30 +217,52 @@
         }),
       };
 
-      const terrainAppearanceOptions: Record<string, number> = {};
+      const app = inject('vcsApp') as VcsUiApp;
 
-      /** Adds available TMS and WMS layers to terrainAppearanceOptions and makes them available for selection. */
-      function fillTerrainAppearences(): void {
-        if (Object.keys(props.setup.terrainAppearanceOptions!).length === 0) {
-          const app = inject('vcsApp') as VcsUiApp;
-          [...app.layers]
-            .filter(
-              (layer) => layer instanceof TMSLayer || layer instanceof WMSLayer,
-            )
-            .forEach((layer) => {
-              const { name, maxLevel } = layer;
-              terrainAppearanceOptions[name] = maxLevel;
-            });
-          const layerNames = Object.keys(terrainAppearanceOptions);
-          if (layerNames.length > 0) {
-            settingsState.value.selectedTerrainAppearanceLayer = layerNames[0];
-          }
+      /**
+       * Names of the imagery layers selectable as terrain texture: the TMS and WMS layers of the app, restricted to
+       * the configured terrainAppearanceOptions if there are any. Configured names without a matching layer are left
+       * out, because the export fails for a selected layer that does not exist.
+       */
+      const terrainAppearanceLayerNames: string[] = ((): string[] => {
+        const configuredNames = Object.keys(
+          props.setup.terrainAppearanceOptions ?? {},
+        );
+        const imageryLayerNames = [...app.layers]
+          .filter(
+            (layer) => layer instanceof TMSLayer || layer instanceof WMSLayer,
+          )
+          .map((layer) => layer.name);
+        if (configuredNames.length > 0) {
+          return configuredNames.filter((layerName) =>
+            imageryLayerNames.includes(layerName),
+          );
+        }
+        return imageryLayerNames;
+      })();
+
+      /**
+       * Keeps a selected terrain texture layer that is still available, otherwise selects the first available one
+       * (or none). Keeping it lets the selection survive remounting the component, which happens each time the
+       * settings step is opened again.
+       */
+      function ensureTerrainAppearanceLayer(): void {
+        const selected = settingsState.value.selectedTerrainAppearanceLayer;
+        if (selected && terrainAppearanceLayerNames.includes(selected)) {
+          return;
+        }
+        const firstAvailable = terrainAppearanceLayerNames[0] ?? null;
+        if (selected !== firstAvailable) {
+          settingsState.value.selectedTerrainAppearanceLayer = firstAvailable;
         }
       }
 
-      onBeforeMount(() => {
-        fillTerrainAppearences();
-      });
+      onBeforeMount(ensureTerrainAppearanceLayer);
+      // the reset action of the settings step sets the selection back to null
+      watch(
+        () => settingsState.value.selectedTerrainAppearanceLayer,
+        ensureTerrainAppearanceLayer,
+      );
 
       /** Setup for the settings that depend on the selected export format. */
       const formatSettingsSetup = computed(() => {
@@ -282,10 +304,10 @@
               {
                 name: 'terrainAppearanceOptions',
                 render:
-                  Object.keys(terrainAppearanceOptions).length > 0 &&
+                  terrainAppearanceLayerNames.length > 0 &&
                   settingsState.value.terrainExport,
                 i18n: 'export.settingsCityModel.terrainTexture',
-                items: Object.keys(terrainAppearanceOptions),
+                items: terrainAppearanceLayerNames,
                 stateName: 'selectedTerrainAppearanceLayer',
               },
             ],

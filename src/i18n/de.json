@@ -72,7 +72,8 @@
       "success": "Vielen Dank für Ihre Anfrage. Diese wurde erfolgreich übermittelt. Sie erhalten eine Benachrichtigung, sobald Ihr Auftrag verarbeitet wurde. Dies kann je nach Datenmenge und Komplexität bis zu mehreren Stunden dauern.",
       "error": {
         "standard": "Bei der Bearbeitung Ihrer Anfrage ist ein Fehler aufgetreten. Bitte versuchen sie es zu einem anderen Zeitpunkt erneut.",
-        "validation": "Bitte stellen Sie sicher, dass alle Eingabefelder korrekt ausgefüllt sind."
+        "validation": "Bitte stellen Sie sicher, dass alle Eingabefelder korrekt ausgefüllt sind.",
+        "obliqueCollection": "Das aktuelle Bild kann nicht heruntergeladen werden, da die Karte nicht die für den Export freigegebene Schrägluftbild-Kollektion anzeigt."
       }
     },
     "validation": {
@@ -127,6 +128,7 @@
       "dedicatedSource": "Zugehörige Quelle",
       "baseUrl": "Basis URL",
       "title": "Titel",
+      "help": "Hilfetext",
       "geojsonUrl": "GeoJSON URL",
       "termsOfUse": "Nutzungsbedingungen",
       "allowDescription": "Eingabefeld für Beschreibung",

@@ -4,11 +4,8 @@
     v-bind="{ ...$attrs, ...$props }"
     @submit="apply"
   >
-    <VcsFormSection
-      heading="export.editor.general"
-      expandable
-      :start-open="true"
-      ><v-container class="py-0 px-1">
+    <VcsFormSection heading="export.editor.general" expandable start-open>
+      <v-container class="py-0 px-1">
         <v-row no-gutters>
           <v-col cols="6">
             <VcsCheckbox
@@ -80,14 +77,10 @@
         </v-row>
       </v-container>
     </VcsFormSection>
-    <VcsFormSection
-      heading="export.editor.dataSources"
-      expandable
-      :start-open="true"
-    >
+    <VcsFormSection heading="export.editor.dataSources" expandable start-open>
       <v-container class="py-0 px-1">
         <v-row no-gutters>
-          <v-col cols="6">
+          <v-col cols="4">
             <VcsCheckbox
               id="data-source-city-model"
               v-model="dataSourceList.cityModel.isSelected"
@@ -101,7 +94,7 @@
           </v-col>
         </v-row>
         <v-row no-gutters>
-          <v-col>
+          <v-col cols="3">
             <VcsCheckbox
               id="data-source-oblique"
               v-model="dataSourceList.oblique.isSelected"
@@ -115,12 +108,8 @@
           </v-col>
           <v-col v-if="dataSourceList.oblique.isSelected">
             <v-row no-gutters>
-              <v-col>
-                <VcsLabel
-                  html-for="data-source-oblique-name"
-                  :required="dataSourceList.oblique.isSelected"
-                  :disabled="!dataSourceList.oblique.isSelected"
-                >
+              <v-col cols="4">
+                <VcsLabel html-for="data-source-oblique-name" required>
                   {{ $t('export.editor.obliqueName') }}
                 </VcsLabel>
               </v-col>
@@ -128,65 +117,41 @@
                 <VcsTextField
                   id="data-source-oblique-name"
                   v-model="
-                    (
-                      dataSourceList.oblique
-                        .properties as ObliqueDataSourceOptions
-                    ).obliqueCollectionName
+                    dataSourceList.oblique.properties.obliqueCollectionName
                   "
-                  :disabled="!dataSourceList.oblique.isSelected"
-                  :rules="
-                    dataSourceList.oblique.isSelected
-                      ? [(v: string) => !!v || 'components.validation.required']
-                      : []
-                  "
+                  :rules="[
+                    (v: string) => !!v || 'components.validation.required',
+                  ]"
                   placeholder="ObliqueCollection"
                 />
               </v-col>
             </v-row>
             <v-row no-gutters>
-              <v-col>
-                <VcsLabel
-                  html-for="data-source-oblique-file-extension"
-                  :disabled="!dataSourceList.oblique.isSelected"
-                >
+              <v-col cols="4">
+                <VcsLabel html-for="data-source-oblique-file-extension">
                   {{ $t('export.editor.fileExtension') }}
                 </VcsLabel>
               </v-col>
               <v-col>
                 <VcsTextField
                   id="data-source-oblique-file-extension"
-                  v-model="
-                    (
-                      dataSourceList.oblique
-                        .properties as ObliqueDataSourceOptions
-                    ).fileExtension
-                  "
-                  :disabled="!dataSourceList.oblique.isSelected"
+                  v-model="dataSourceList.oblique.properties.fileExtension"
                   placeholder="jpg"
                 />
               </v-col>
             </v-row>
             <v-row no-gutters>
-              <v-col>
-                <VcsLabel
-                  html-for="data-source-oblique-resolution"
-                  :disabled="!dataSourceList.oblique.isSelected"
-                >
+              <v-col cols="4">
+                <VcsLabel html-for="data-source-oblique-resolution">
                   {{ $t('export.editor.resolution') }}
                 </VcsLabel>
               </v-col>
               <v-col>
                 <VcsTextField
                   id="data-source-oblique-resolution"
-                  v-model.number="
-                    (
-                      dataSourceList.oblique
-                        .properties as ObliqueDataSourceOptions
-                    ).resolution
-                  "
+                  v-model="obliqueResolutionInput"
                   type="number"
                   :min="0"
-                  :disabled="!dataSourceList.oblique.isSelected"
                   placeholder="1"
                   :rules="[
                     (v: number) =>
@@ -203,25 +168,16 @@
               <v-col>
                 <VcsCheckbox
                   id="data-source-oblique-dedicated"
-                  v-model="
-                    (
-                      dataSourceList.oblique
-                        .properties as ObliqueDataSourceOptions
-                    ).dedicatedSource
-                  "
+                  v-model="dataSourceList.oblique.properties.dedicatedSource"
                   label="export.editor.dedicatedSource"
-                  :disabled="!dataSourceList.oblique.isSelected"
                 />
               </v-col>
             </v-row>
             <v-row
-              v-if="
-                (dataSourceList.oblique.properties as ObliqueDataSourceOptions)
-                  .dedicatedSource
-              "
+              v-if="dataSourceList.oblique.properties.dedicatedSource"
               no-gutters
             >
-              <v-col>
+              <v-col cols="4">
                 <VcsLabel html-for="data-source-oblique-base-url" required>
                   {{ $t('export.editor.baseUrl') }}
                 </VcsLabel>
@@ -241,7 +197,7 @@
           </v-col>
         </v-row>
         <v-row no-gutters>
-          <v-col cols="6">
+          <v-col cols="3">
             <VcsCheckbox
               id="data-source-geojson"
               v-model="dataSourceList.geojson.isSelected"
@@ -255,11 +211,8 @@
           </v-col>
           <v-col v-if="dataSourceList.geojson.isSelected">
             <v-row no-gutters>
-              <v-col>
-                <VcsLabel
-                  html-for="data-source-geojson-title"
-                  :required="dataSourceList.geojson.isSelected"
-                >
+              <v-col cols="4">
+                <VcsLabel html-for="data-source-geojson-title">
                   {{ $t('export.editor.title') }}
                 </VcsLabel>
               </v-col>
@@ -267,50 +220,30 @@
                 <VcsTextField
                   id="data-source-geojson-title"
                   v-model="dataSourceList.geojson.properties.title"
-                  :disabled="!dataSourceList.geojson.isSelected"
-                  :rules="
-                    dataSourceList.geojson.isSelected
-                      ? [(v: string) => !!v || 'components.validation.required']
-                      : []
-                  "
-                  :placeholder="$t('export.editor.title')"
+                  :placeholder="$t('export.dataSources.geojson')"
                 />
               </v-col>
             </v-row>
             <v-row no-gutters>
-              <v-col>
-                <VcsLabel
-                  html-for="data-source-geojson-url"
-                  :required="dataSourceList.geojson.isSelected"
-                >
+              <v-col cols="4">
+                <VcsLabel html-for="data-source-geojson-url" required>
                   {{ $t('export.editor.geojsonUrl') }}
                 </VcsLabel>
               </v-col>
               <v-col>
                 <VcsTextField
                   id="data-source-geojson-url"
-                  v-model="
-                    (
-                      dataSourceList.geojson
-                        .properties as GeoJSONDataSourceOptions
-                    ).geojsonUrl
-                  "
-                  :disabled="!dataSourceList.geojson.isSelected"
-                  :rules="
-                    dataSourceList.geojson.isSelected
-                      ? [(v: string) => !!v || 'components.validation.required']
-                      : []
-                  "
+                  v-model="dataSourceList.geojson.properties.geojsonUrl"
+                  :rules="[
+                    (v: string) => !!v || 'components.validation.required',
+                  ]"
                   :placeholder="$t('export.editor.placeholder.geojsonUrl')"
                 />
               </v-col>
             </v-row>
             <v-row no-gutters>
-              <v-col>
-                <VcsLabel
-                  html-for="data-source-geojson-base-url"
-                  :required="dataSourceList.geojson.isSelected"
-                >
+              <v-col cols="4">
+                <VcsLabel html-for="data-source-geojson-base-url">
                   {{ $t('export.editor.baseUrl') }}
                 </VcsLabel>
               </v-col>
@@ -318,13 +251,21 @@
                 <VcsTextField
                   id="data-source-geojson-base-url"
                   v-model="dataSourceList.geojson.properties.baseUrl"
-                  :disabled="!dataSourceList.geojson.isSelected"
-                  :rules="
-                    dataSourceList.geojson.isSelected
-                      ? [(v: string) => !!v || 'components.validation.required']
-                      : []
-                  "
                   :placeholder="$t('export.editor.placeholder.baseUrl')"
+                />
+              </v-col>
+            </v-row>
+            <v-row no-gutters>
+              <v-col cols="4">
+                <VcsLabel html-for="data-source-geojson-help">
+                  {{ $t('export.editor.help') }}
+                </VcsLabel>
+              </v-col>
+              <v-col>
+                <VcsTextField
+                  id="data-source-geojson-help"
+                  v-model="dataSourceList.geojson.properties.help"
+                  :placeholder="$t('export.help.dataSources.geojson')"
                 />
               </v-col>
             </v-row>
@@ -336,7 +277,7 @@
       v-if="dataSourceList.cityModel.isSelected"
       heading="export.editor.cityModelSettings"
       expandable
-      :start-open="true"
+      start-open
     >
       <v-container class="py-0 px-1">
         <v-row no-gutters>
@@ -649,15 +590,19 @@
     AbstractDataSourceOptions,
     OneOfDataSourceOptions,
   } from './dataSources/abstractDataSource.js';
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   import type { ObliqueDataSourceOptions } from './dataSources/obliqueDataSource.js';
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   import type { GeoJSONDataSourceOptions } from './dataSources/geojsonDataSource.js';
 
-  export const defaultDataSourceOptions: Record<
-    DataSourceOptions,
-    { type: DataSourceOptions } & OneOfDataSourceOptions
-  > = {
+  /** Data source options per type while they are edited, so required fields may still be empty. */
+  type EditableDataSourceOptions = {
+    [DataSourceOptions.CITY_MODEL]: AbstractDataSourceOptions;
+    [DataSourceOptions.OBLIQUE]: AbstractDataSourceOptions &
+      Partial<Omit<ObliqueDataSourceOptions, 'downloadState'>>;
+    [DataSourceOptions.GEOJSON]: AbstractDataSourceOptions &
+      Partial<GeoJSONDataSourceOptions>;
+  };
+
+  export const defaultDataSourceOptions: EditableDataSourceOptions = {
     cityModel: { type: DataSourceOptions.CITY_MODEL },
     oblique: {
       type: DataSourceOptions.OBLIQUE,
@@ -701,12 +646,12 @@
       },
     },
     setup(props) {
-      const dataSourceList: Ref<
-        Record<
-          DataSourceOptions,
-          { isSelected: boolean; properties: AbstractDataSourceOptions }
-        >
-      > = ref({
+      const dataSourceList: Ref<{
+        [K in DataSourceOptions]: {
+          isSelected: boolean;
+          properties: EditableDataSourceOptions[K];
+        };
+      }> = ref({
         cityModel: {
           isSelected: false,
           properties: { ...defaultDataSourceOptions.cityModel },
@@ -751,10 +696,22 @@
         },
       ];
 
+      /**
+       * The raw text of the oblique resolution field. Binding the parsed number instead would write it back
+       * into the input while typing ("0.0" becomes "0"), so it is parsed only in apply().
+       * A string also keeps VcsTextField from showing its default of 0 for an undefined number.
+       */
+      const obliqueResolutionInput = ref<string | number | null>(
+        dataSourceList.value.oblique.properties.resolution?.toString() ?? '',
+      );
+
       function resetDataSourceOption(option: DataSourceOptions): void {
         dataSourceList.value[option].properties = {
           ...defaultDataSourceOptions[option],
         };
+        if (option === DataSourceOptions.OBLIQUE) {
+          obliqueResolutionInput.value = '';
+        }
       }
 
       const generalTermsOfUseUrl = ref();
@@ -807,6 +764,12 @@
         if (!hasDataProjection.value) {
           delete localConfig.value.dataProjection;
         }
+        const resolution = parseFloat(String(obliqueResolutionInput.value));
+        dataSourceList.value.oblique.properties.resolution = Number.isFinite(
+          resolution,
+        )
+          ? resolution
+          : undefined;
         localConfig.value.dataSourceOptionsList = (
           Object.keys(dataSourceList.value) as DataSourceOptions[]
         )
@@ -859,6 +822,7 @@
         localConfig,
         dataSourceList,
         resetDataSourceOption,
+        obliqueResolutionInput,
         DataSourceOptions,
         defaultOptions,
         hasTermsOfUse: useHasKey('termsOfUse', () => {

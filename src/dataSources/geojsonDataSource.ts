@@ -10,6 +10,13 @@ import { getStringFileSizeFromkB } from '../exportHelper.js';
 import FileResult from '../results/fileResult.js';
 import { DataSourceOptions } from '../configManager.js';
 
+/** Narrows to GeoJSON options by type only, without validating them (see {@link isValidGeoJSONOptions}). */
+export function isGeoJSONOptions<T extends AbstractDataSourceOptions>(
+  options: T,
+): options is T & GeoJSONDataSourceOptions {
+  return options.type === DataSourceOptions.GEOJSON;
+}
+
 export function isValidGeoJSONOptions(
   options: AbstractDataSourceOptions,
 ): options is GeoJSONDataSourceOptions {
@@ -31,7 +38,8 @@ export function isValidGeoJSONOptions(
 /** Complete options for GeoJSON data source */
 export type GeoJSONDataSourceOptions = AbstractDataSourceOptions & {
   geojsonUrl: string;
-  title: string;
+  /** The description shown in the help of the data source step. Can be an i18n key. */
+  help?: string;
 };
 
 class GeoJSONDataSource extends AbstractDataSource {

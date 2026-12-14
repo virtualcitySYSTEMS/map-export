@@ -240,7 +240,7 @@ export type SettingsCityModelDefaults = {
 
 /** General setup configuration options. */
 export type GeneralSetup = {
-  /** List of selectable data sources and their options. GeoJSON can additionally contain title and help. */
+  /** List of selectable data sources and their options. */
   dataSourceOptionsList: AbstractDataSourceOptions[];
   /** URL to a website with the term of use. */
   termsOfUse: string | null;
@@ -498,28 +498,9 @@ export function getConfigAndState(
   check(pluginOptions.allowEmail, maybe(Boolean));
   check(pluginOptions.allowExportName, maybe(Boolean));
 
+  // Defaults for title and help are applied in the export window, so they are not serialized into the config.
   const dataSourceOptionsList =
     pluginOptions.dataSourceOptionsList || defaultOptions.dataSourceOptionsList;
-  dataSourceOptionsList.forEach((dataSourceOptions) => {
-    if (dataSourceOptions.type === DataSourceOptions.GEOJSON) {
-      if (dataSourceOptions.title) {
-        if (typeof dataSourceOptions.title !== 'string') {
-          // TODO: Translate if object with i18n strings.
-          // Is there a utility function for this?
-        }
-      } else {
-        dataSourceOptions.title = 'export.dataSources.geojson';
-      }
-      if (dataSourceOptions.help) {
-        if (typeof dataSourceOptions.help !== 'string') {
-          // TODO: Translate if object with i18n strings.
-          // Is there a utility function for this?
-        }
-      } else {
-        dataSourceOptions.help = 'export.help.dataSources.geojson';
-      }
-    }
-  });
 
   if (
     dataSourceOptionsList.some(

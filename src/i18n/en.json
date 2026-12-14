@@ -72,7 +72,8 @@
       "success": "Thank you for submitting your request. It has been transmitted successfully. You will receive a response once the request has been processed. This can take up to several hours, depending on the amount and complexity of the data.",
       "error": {
         "standard": "There was an error processing your request. Please try again later.",
-        "validation": "Please ensure that all inputs are valid."
+        "validation": "Please ensure that all inputs are valid.",
+        "obliqueCollection": "The current image cannot be downloaded, because the map does not show the oblique collection released for export."
       }
     },
     "validation": {
@@ -128,6 +129,7 @@
       "dedicatedSource": "Dedicated source",
       "baseUrl": "Base URL",
       "title": "Title",
+      "help": "Help text",
       "geojsonUrl": "GeoJSON URL",
       "termsOfUse": "Terms of use",
       "allowDescription": "Allow description",

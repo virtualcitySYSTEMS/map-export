@@ -26,12 +26,41 @@ General configurations are:
 
 #### GeoJSONDataSourceOptions
 
-| key        | type               | required | description                                                                                                   |
-| ---------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------- |
-| type       | 'geojson'          | &check;  | type of export data source. For GeoJSONDataSourceOptions it is always 'geojson'.                              |
-| baseUrl    | string &vert; null |          | The base url for the urls in the GeoJSON file.                                                                |
-| geojsonUrl | string             | &check;  | The url of the geojson data set, which contains a property `url`, linking to the datasets to download.        |
-| title      | string             |          | The title that is shown in the ui for this data source. If no title is provided, the title will be "GeoJSON". |
+| key        | type               | required | description                                                                                                                                       |
+| ---------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| type       | 'geojson'          | &check;  | type of export data source. For GeoJSONDataSourceOptions it is always 'geojson'.                                                                  |
+| baseUrl    | string &vert; null |          | The base url for the urls in the GeoJSON file.                                                                                                    |
+| geojsonUrl | string             | &check;  | The url of the geojson data set, which contains a property `url`, linking to the datasets to download.                                            |
+| title      | string             |          | The title that is shown in the data source selection. If no title is provided, the i18n key `export.dataSources.geojson` ("Static data") is used. |
+| help       | string             |          | The description of static data in the help of the data source step. Can be an i18n key. Defaults to `export.help.dataSources.geojson`.            |
+
+#### Help of the data source step
+
+The help lists each available data source type once as `name: description`. The name always comes from the plugin's i18n keys, never from the configured `title`:
+
+| data source type | name                           | description                                                                                  |
+| ---------------- | ------------------------------ | -------------------------------------------------------------------------------------------- |
+| cityModel        | `export.dataSources.cityModel` | `export.help.dataSources.cityModel`                                                          |
+| oblique          | `export.dataSources.oblique`   | `export.help.dataSources.oblique`                                                            |
+| geojson          | `export.dataSources.geojson`   | `help` of the first GeoJSON data source that sets it, else `export.help.dataSources.geojson` |
+
+To change the keys, override them in the `i18n` section of the module config. Module translations take precedence over the plugin's own:
+
+```json
+{
+  "i18n": [
+    {
+      "name": "exportPluginTexts",
+      "de": {
+        "export": { "dataSources": { "geojson": "Statische Downloads" } }
+      },
+      "en": { "export": { "dataSources": { "geojson": "Static downloads" } } }
+    }
+  ]
+}
+```
+
+The name keys are also used as the default `title` in the data source selection if no `title` is configured. If a `title` is configured, the entry shows the name of its type as subtitle in the opened selection, so it can be matched to its line in the help.
 
 ### City Model
 

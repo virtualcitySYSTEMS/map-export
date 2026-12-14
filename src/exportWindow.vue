@@ -10,34 +10,9 @@
       >
         <template #help>
           <ul>
-            <li
-              v-if="
-                dataSourceItems.some(
-                  (item) => item.type === DataSourceOptions.CITY_MODEL,
-                )
-              "
-            >
-              {{ $t('export.dataSources.cityModel') }}:
-              {{ $t('export.help.dataSources.cityModel') }}
-            </li>
-            <li
-              v-if="
-                dataSourceItems.some(
-                  (item) => item.type === DataSourceOptions.OBLIQUE,
-                )
-              "
-            >
-              {{ $t('export.dataSources.oblique') }}:
-              {{ $t('export.help.dataSources.oblique') }}
-            </li>
-            <li
-              v-if="
-                dataSourceItems.some(
-                  (item) => item.type === DataSourceOptions.GEOJSON,
-                )
-              "
-            >
-              {{ $st(geoJsonItem?.title) }}: {{ $st(geoJsonItem?.help) }}
+            <li v-for="type in dataSourceTypes" :key="type">
+              {{ $st(dataSourceTypeNames[type]) }}:
+              {{ $st(dataSourceTypeHelp[type]) }}
             </li>
           </ul>
         </template>
@@ -51,6 +26,12 @@
                 (item as ObliqueDataSourceOptions).obliqueCollectionName ??
                 (item as GeoJSONDataSourceOptions).geojsonUrl ??
                 item.type
+            "
+            :item-props="
+              (item: AbstractDataSourceOptions) =>
+                hasCustomTitle(item)
+                  ? { subtitle: $st(dataSourceTypeNames[item.type]) }
+                  : {}
             "
             return-object
             :placeholder="$t('export.select')"
@@ -382,7 +363,7 @@
     VcsWizardStep,
     NotificationType,
   } from '@vcmap/ui';
-  import { CesiumTilesetLayer, ObliqueMap } from '@vcmap/core';
+  import { CesiumTilesetLayer, ObliqueMap, type VcsMap } from '@vcmap/core';
   import type Feature from 'ol/Feature';
   import SelectionArea from './selectionArea.vue';
   import SelectionObjects from './selectionObjects.vue';
@@ -399,8 +380,12 @@
   import type { ExportPlugin } from './index.js';
   import type { ObliqueDownloadState } from './results/obliqueResult';
   import type { AbstractDataSourceOptions } from './dataSources/abstractDataSource';
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  import type { GeoJSONDataSourceOptions } from './dataSources/geojsonDataSource';
+  import {
+    isGeoJSONOptions,
+    // only used in the template, which eslint does not see
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    type GeoJSONDataSourceOptions,
+  } from './dataSources/geojsonDataSource.js';
 
   /**
    * @description Main window of the export plugin. Base component is the VcsWizard wich guides through the different steps.
@@ -487,34 +472,111 @@
       }
 
       const activeMapName = ref(app.maps.activeMap?.className);
-      const activeObliqueCollectionName = ref(
-        (app.maps.activeMap as ObliqueMap)?.collection?.name,
+      /** Name of the collection of the active map if it is an ObliqueMap, otherwise undefined. */
+      const activeObliqueCollectionName = ref<string | undefined>();
+
+      let obliqueCollectionListener: (() => void) | undefined;
+      /**
+       * Keeps activeObliqueCollectionName in sync with the active map. Must also run for the map that is
+       * already active when the window opens, otherwise collection changes in that map go unnoticed.
+       */
+      function trackObliqueCollection(map: VcsMap | null | undefined): void {
+        obliqueCollectionListener?.();
+        obliqueCollectionListener = undefined;
+        if (map instanceof ObliqueMap) {
+          activeObliqueCollectionName.value = map.collection?.name;
+          obliqueCollectionListener = map.collectionChanged.addEventListener(
+            (collection) => {
+              activeObliqueCollectionName.value = collection.name;
+            },
+          );
+        } else {
+          activeObliqueCollectionName.value = undefined;
+        }
+      }
+      trackObliqueCollection(app.maps.activeMap);
+
+      /**
+       * The current image may only be downloaded from the oblique collection configured for the selected data source.
+       * Same check as in downloadCurrentImage: active map is an ObliqueMap showing the configured collection name.
+       */
+      const isCurrentImageAvailable = computed(
+        () =>
+          pluginState.selectedDataSourceOptions?.type ===
+            DataSourceOptions.OBLIQUE &&
+          activeObliqueCollectionName.value ===
+            (pluginState.selectedDataSourceOptions as ObliqueDataSourceOptions)
+              .obliqueCollectionName,
+      );
+
+      watch(
+        () =>
+          pluginState.selectedSelectionType === SelectionTypes.CURRENT_IMAGE &&
+          !isCurrentImageAvailable.value,
+        (invalid) => {
+          if (invalid) {
+            pluginState.selectedSelectionType = null;
+          }
+        },
+        { immediate: true },
       );
 
       /**
-       * Creates dataSource items for the rendering in the vue component.
-       * @param {Array<import("./dataSources/abstractDataSource").AbstractDataSourceOptions>} dataSourceOptionsList List of dataSources to be available.
-       * @returns {Array<import("./dataSources/abstractDataSource.js").AbstractDataSourceOptions>} Array of dataSource items
+       * i18n key of the name of each data source type. Used as name in the help of the data source step, as default
+       * title and as subtitle of entries with a configured title in the data source selection.
        */
-      const dataSourceItems = computed(() => {
-        return pluginConfig.dataSourceOptionsList
+      const dataSourceTypeNames: Record<DataSourceOptions, string> = {
+        [DataSourceOptions.CITY_MODEL]: 'export.dataSources.cityModel',
+        [DataSourceOptions.OBLIQUE]: 'export.dataSources.oblique',
+        [DataSourceOptions.GEOJSON]: 'export.dataSources.geojson',
+      };
+
+      /**
+       * Items of the data source selection: the valid data sources of the config, with the name of their type as
+       * default title. validateDataSourceOptions only lets the types of dataSourceTypeNames through.
+       */
+      const dataSourceItems = computed(() =>
+        pluginConfig.dataSourceOptionsList
           .filter(validateDataSourceOptions.bind(null, app))
-          .map((dataSourceOption) => {
-            let title;
-            if (dataSourceOption.type === DataSourceOptions.CITY_MODEL) {
-              title = dataSourceOption.title || 'export.dataSources.cityModel';
-            } else if (dataSourceOption.type === DataSourceOptions.OBLIQUE) {
-              title = dataSourceOption.title || 'export.dataSources.oblique';
-            } else if (dataSourceOption.type === DataSourceOptions.GEOJSON) {
-              ({ title } = dataSourceOption);
-            } else {
-              throw new Error(
-                `The following datasource type is not supported: "${String(dataSourceOption.type)}"`,
-              );
-            }
-            return { ...dataSourceOption, title };
-          });
-      });
+          .map((dataSourceOption) => ({
+            ...dataSourceOption,
+            title:
+              dataSourceOption.title ||
+              dataSourceTypeNames[dataSourceOption.type],
+          })),
+      );
+
+      /** Types of the data source items, each once, in the order of dataSourceTypeNames. */
+      const dataSourceTypes = computed(() =>
+        (Object.keys(dataSourceTypeNames) as DataSourceOptions[]).filter(
+          (type) => dataSourceItems.value.some((item) => item.type === type),
+        ),
+      );
+
+      /**
+       * Whether a data source item shows a configured title instead of the name of its type. Such entries get the
+       * type name as subtitle in the selection, so they can be linked to their line in the help.
+       */
+      function hasCustomTitle(item: AbstractDataSourceOptions): boolean {
+        return item.title !== dataSourceTypeNames[item.type];
+      }
+
+      /**
+       * Description of each data source type in the help of the data source step. For GeoJSON it is the `help` of the
+       * first GeoJSON data source that configures one, otherwise the i18n key. The name in front of it always comes
+       * from dataSourceTypeNames, never from the configured title, so it can be changed via i18n.
+       */
+      const dataSourceTypeHelp = computed<Record<DataSourceOptions, string>>(
+        () => ({
+          [DataSourceOptions.CITY_MODEL]: 'export.help.dataSources.cityModel',
+          [DataSourceOptions.OBLIQUE]: 'export.help.dataSources.oblique',
+          [DataSourceOptions.GEOJSON]:
+            dataSourceItems.value
+              .filter(isGeoJSONOptions)
+              .find((item) => item.help)?.help ||
+            'export.help.dataSources.geojson',
+        }),
+      );
 
       function isObjectSelectionDisabled(): boolean {
         return ![...app.layers].some(
@@ -562,53 +624,24 @@
             value: SelectionTypes.CURRENT_IMAGE,
             title: 'export.selectionTypes.currentImage',
             props: {
-              disabled:
-                activeMapName.value !== 'ObliqueMap' ||
-                activeObliqueCollectionName.value !==
-                  (
-                    pluginState.selectedDataSourceOptions as ObliqueDataSourceOptions
-                  ).obliqueCollectionName,
+              disabled: !isCurrentImageAvailable.value,
             },
           });
         }
         return items;
       });
 
-      let obliqueCollectionListener: (() => void) | undefined;
       const listeners = [
         app.maps.mapActivated.addEventListener((map) => {
           activeMapName.value = map.className;
-          activeObliqueCollectionName.value = (
-            map as ObliqueMap
-          )?.collection?.name;
-          // map specific changes
+          trackObliqueCollection(map);
+          // map specific changes. CURRENT_IMAGE is reset by the isCurrentImageAvailable watcher.
           if (
-            (pluginState.selectedSelectionType ===
+            pluginState.selectedSelectionType ===
               SelectionTypes.OBJECT_SELECTION &&
-              map.className !== 'CesiumMap') ||
-            (pluginState.selectedSelectionType ===
-              SelectionTypes.CURRENT_IMAGE &&
-              map.className !== 'ObliqueMap')
+            map.className !== 'CesiumMap'
           ) {
             pluginState.selectedSelectionType = null;
-          }
-          if (map instanceof ObliqueMap) {
-            obliqueCollectionListener = map.collectionChanged.addEventListener(
-              (collection) => {
-                activeObliqueCollectionName.value = collection.name;
-                if (
-                  SelectionTypes.CURRENT_IMAGE &&
-                  collection.name !==
-                    (
-                      pluginState.selectedDataSourceOptions as ObliqueDataSourceOptions
-                    ).obliqueCollectionName
-                ) {
-                  pluginState.selectedSelectionType = null;
-                }
-              },
-            );
-          } else {
-            obliqueCollectionListener?.();
           }
         }),
         app.layers.added.addEventListener(() => {
@@ -700,10 +733,8 @@
             return termsAccepted && pluginState.selectedResultItems.length > 0;
           } else if (
             pluginState.selectedSelectionType === SelectionTypes.CURRENT_IMAGE
-            // &&
-            // activeMapName === 'ObliqueMap'
           ) {
-            return termsAccepted;
+            return termsAccepted && isCurrentImageAvailable.value;
           }
         } else if (
           pluginState.selectedDataSourceOptions?.type ===
@@ -832,7 +863,7 @@
                 ).catch((e: unknown) => {
                   app.notifier.add({
                     type: NotificationType.ERROR,
-                    message: String(e),
+                    message: e instanceof Error ? e.message : String(e),
                     timeout: 5000,
                   });
                 });
@@ -1003,6 +1034,10 @@
         pluginConfig,
         pluginState,
         dataSourceItems,
+        dataSourceTypes,
+        dataSourceTypeNames,
+        dataSourceTypeHelp,
+        hasCustomTitle,
         selectionTypeItems,
         SelectionTypes,
         DataSourceOptions,
@@ -1019,9 +1054,6 @@
         isReset,
         heading,
         help,
-        geoJsonItem: dataSourceItems.value.find(
-          (item) => item.type === DataSourceOptions.GEOJSON,
-        ),
       };
     },
   });

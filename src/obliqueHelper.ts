@@ -1,5 +1,8 @@
-import type { ObliqueMap } from '@vcmap/core';
-import { imageGeometryToMercatorGeometry, obliqueGeometry } from '@vcmap/core';
+import {
+  ObliqueMap,
+  imageGeometryToMercatorGeometry,
+  obliqueGeometry,
+} from '@vcmap/core';
 import type { VcsUiApp } from '@vcmap/ui';
 import { downloadURI } from '@vcmap/ui';
 import type Feature from 'ol/Feature.js';
@@ -30,6 +33,8 @@ export default async function reprojectObliqueGeometry(
 
 /**
  * Downloads the currently visible oblique image.
+ * Rejects with an i18n key as error message if the active map does not show the oblique collection
+ * configured for the data source, since only that collection is released for download.
  * @param app The VcsApp instance.
  * @param obliqueDataSource The obliqueDataSource instance
  * @param downloadState The state of the download process including progress from 0 to 100, how many images are downloaded and which one is the current, if the download is running or not
@@ -39,7 +44,16 @@ export function downloadCurrentImage(
   obliqueDataSource: ObliqueDataSource,
   downloadState: ObliqueDownloadState,
 ): Promise<void> {
-  const { currentImage } = app.maps.activeMap as ObliqueMap;
+  const { activeMap } = app.maps;
+  if (
+    !(activeMap instanceof ObliqueMap) ||
+    activeMap.collection?.name !== obliqueDataSource.obliqueCollectionName
+  ) {
+    return Promise.reject(
+      new Error('export.notification.error.obliqueCollection'),
+    );
+  }
+  const { currentImage } = activeMap;
   if (currentImage) {
     if (obliqueDataSource.dedicatedSource) {
       downloadURI(

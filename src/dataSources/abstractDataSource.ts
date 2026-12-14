@@ -21,7 +21,6 @@ import type { DataSourceOptions } from '../configManager.js';
 export type AbstractDataSourceOptions = {
   baseUrl?: string;
   title?: string;
-  help?: string;
   /** type of export data source to be used by the factory, one of 'oblique' or 'geojson'. 'cityModel' is ignored by the factory but is a valid data source. */
   type: DataSourceOptions;
 };
